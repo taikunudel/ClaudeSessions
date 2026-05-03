@@ -98,9 +98,22 @@ struct ProjectSidebar: View {
     @State private var showsRecycleBin = false
     @State private var hoveredAction: SidebarActionControl?
     @AppStorage("librarySidebarMeasuredWidth") private var sidebarMeasuredWidth = 290.0
+    @AppStorage("selectedAgent") private var selectedAgentRaw: String = Agent.claude.rawValue
+
+    private var selectedAgent: Agent {
+        Agent(rawValue: selectedAgentRaw) ?? .claude
+    }
+
+    private var agentSessions: [Session] {
+        store.sessions.filter { $0.agent == selectedAgent }
+    }
+
+    private var agentProjects: [String: [Session]] {
+        Dictionary(grouping: agentSessions, by: { $0.projectPath })
+    }
 
     var sortedProjects: [(name: String, count: Int)] {
-        store.projects.map { projectPath, sessions in
+        agentProjects.map { projectPath, sessions in
             (
                 name: projectPath,
                 count: sessions.count
@@ -115,7 +128,11 @@ struct ProjectSidebar: View {
     }
 
     var totalProjects: Int {
-        store.projects.count
+        agentProjects.count
+    }
+
+    private var totalAgentSessionCount: Int {
+        agentSessions.count
     }
 
     private var namedSessionCount: Int {
@@ -281,10 +298,30 @@ struct ProjectSidebar: View {
         }
     }
 
+    private var agentPicker: some View {
+        Picker("Agent", selection: Binding(
+            get: { selectedAgent },
+            set: { newValue in
+                selectedAgentRaw = newValue.rawValue
+                selectedProject = nil
+            }
+        )) {
+            ForEach(Agent.allCases) { agent in
+                Text(agent.displayName).tag(agent)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .padding(.horizontal, 4)
+    }
+
     private var sidebarContent: some View {
         VStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
                 sidebarActionsRow
+
+                agentPicker
 
                 SidebarScopeSummaryView(
                     eyebrow: scopeCardEyebrow,
@@ -346,8 +383,8 @@ struct ProjectSidebar: View {
             List {
                 Button(action: { selectedProject = nil }) {
                     ProjectSummaryRow(
-                        title: "All Sessions",
-                        count: store.sessions.count,
+                        title: "All \(selectedAgent.displayName) Sessions",
+                        count: totalAgentSessionCount,
                         iconName: "tray.full",
                         iconTint: theme.accent,
                         isSelected: selectedProject == nil

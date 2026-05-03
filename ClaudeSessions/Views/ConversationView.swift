@@ -169,6 +169,7 @@ struct ConversationView: View {
                                 showHeader: item.showHeader,
                                 isLastInGroup: item.isLastInGroup,
                                 isExpanded: true,
+                                agent: currentSession.agent,
                                 onToggleExpansion: nil,
                                 isToolUseExpanded: { blockIndex in
                                     isToolUseExpanded(messageID: message.id, blockIndex: blockIndex)
@@ -1400,10 +1401,14 @@ enum SessionResumeLauncher {
         claudeExecutablePath: String? = nil,
         resolvedClaudeExecutablePath: @autoclosure () -> String? = SessionResumeLauncher.resolvedClaudeExecutablePath()
     ) -> String {
-        shellCommand(
-            for: session,
-            claudeExecutablePath: claudeExecutablePath ?? resolvedClaudeExecutablePath() ?? "claude"
-        )
+        let executablePath: String
+        switch session.agent {
+        case .claude:
+            executablePath = claudeExecutablePath ?? resolvedClaudeExecutablePath() ?? session.agent.resumeBinaryName
+        case .codex, .openclaw:
+            executablePath = session.agent.resumeBinaryName
+        }
+        return shellCommand(for: session, executablePath: executablePath)
     }
 
     @discardableResult
@@ -1412,9 +1417,13 @@ enum SessionResumeLauncher {
         return pasteboard.setString(command, forType: .string)
     }
 
-    static func shellCommand(for session: Session, claudeExecutablePath: String) -> String {
+    static func shellCommand(for session: Session, executablePath: String) -> String {
         let workingDirectory = (session.projectPath as NSString).expandingTildeInPath
-        return "cd \(shellQuoted(workingDirectory)) && \(shellQuoted(claudeExecutablePath)) --resume \(shellQuoted(session.sessionId))"
+        return "cd \(shellQuoted(workingDirectory)) && \(shellQuoted(executablePath)) \(session.agent.resumeFlag) \(shellQuoted(session.sessionId))"
+    }
+
+    static func shellCommand(for session: Session, claudeExecutablePath: String) -> String {
+        shellCommand(for: session, executablePath: claudeExecutablePath)
     }
 
     static func resolvedClaudeExecutablePath(

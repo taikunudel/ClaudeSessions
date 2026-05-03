@@ -347,7 +347,7 @@ struct AppleIntelligenceSessionSummaryGenerator: SessionSummaryGenerating {
         }
 
         let prompt = """
-        Summarize this Claude coding session for the session header.
+        Summarize this \(session.agent.displayName) coding session for the session header.
 
         Rules:
         - Return plain text only
@@ -429,7 +429,7 @@ struct AppleIntelligenceSessionQuestionAnswerGenerator: SessionQuestionAnswerGen
         }
 
         let prompt = """
-        Answer a question about this Claude coding session using only the provided transcript excerpt.
+        Answer a question about this \(session.agent.displayName) coding session using only the provided transcript excerpt.
 
         Rules:
         - Return plain text only

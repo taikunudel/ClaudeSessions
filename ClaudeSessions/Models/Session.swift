@@ -116,6 +116,7 @@ struct Session: Identifiable, Hashable {
     let searchableTranscriptText: String
     let usage: UsageStats
     let claudeDesktopAccounts: [ClaudeDesktopAccount]
+    let agent: Agent
 
     init(
         id: UUID,
@@ -134,7 +135,8 @@ struct Session: Identifiable, Hashable {
         filePath: String,
         searchableTranscriptText: String = "",
         usage: UsageStats = .zero,
-        claudeDesktopAccounts: [ClaudeDesktopAccount] = []
+        claudeDesktopAccounts: [ClaudeDesktopAccount] = [],
+        agent: Agent = .claude
     ) {
         self.id = id
         self.sessionId = sessionId
@@ -155,6 +157,7 @@ struct Session: Identifiable, Hashable {
         self.claudeDesktopAccounts = claudeDesktopAccounts.sorted { lhs, rhs in
             lhs.sortKey < rhs.sortKey
         }
+        self.agent = agent
     }
 
     static func formatDisplayDate(_ date: Date) -> String {
@@ -187,7 +190,8 @@ struct Session: Identifiable, Hashable {
             filePath: filePath,
             searchableTranscriptText: searchableTranscriptText,
             usage: usage,
-            claudeDesktopAccounts: claudeDesktopAccounts
+            claudeDesktopAccounts: claudeDesktopAccounts,
+            agent: agent
         )
     }
 
@@ -213,7 +217,8 @@ struct Session: Identifiable, Hashable {
             filePath: filePath,
             searchableTranscriptText: searchableTranscriptText,
             usage: usage,
-            claudeDesktopAccounts: claudeDesktopAccounts
+            claudeDesktopAccounts: claudeDesktopAccounts,
+            agent: agent
         )
     }
 
@@ -235,7 +240,8 @@ struct Session: Identifiable, Hashable {
             filePath: filePath,
             searchableTranscriptText: searchableTranscriptText,
             usage: usage,
-            claudeDesktopAccounts: accounts
+            claudeDesktopAccounts: accounts,
+            agent: agent
         )
     }
 

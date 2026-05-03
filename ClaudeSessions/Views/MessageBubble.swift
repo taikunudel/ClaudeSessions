@@ -14,6 +14,7 @@ struct MessageBubble: View {
     var showHeader = true
     var isLastInGroup = true
     var isExpanded = true
+    var agent: Agent = .claude
     var onToggleExpansion: (() -> Void)? = nil
     var isToolUseExpanded: (Int) -> Bool = { _ in true }
     var toolRunCacheKey: (([ToolUse]) -> String)? = nil
@@ -38,7 +39,7 @@ struct MessageBubble: View {
     }
 
     private var roleTitle: String {
-        isUser ? "user prompt" : "claude@session"
+        isUser ? "user prompt" : "\(agent.rawValue)@session"
     }
 
     private var timestampLabel: String? {
@@ -1938,16 +1939,18 @@ private struct TranscriptConversationSnapshot: Hashable {
     let filePath: String
     let fileSize: UInt64
     let modificationTimeInterval: TimeInterval
+    let agent: Agent
 
     static func resolve(
         for session: Session,
         fileManager: FileManager = .default
     ) -> TranscriptConversationSnapshot {
-        resolve(filePath: session.filePath, fileManager: fileManager)
+        resolve(filePath: session.filePath, agent: session.agent, fileManager: fileManager)
     }
 
     static func resolve(
         filePath: String,
+        agent: Agent = .claude,
         fileManager: FileManager = .default
     ) -> TranscriptConversationSnapshot {
         let attributes = (try? fileManager.attributesOfItem(atPath: filePath)) ?? [:]
@@ -1958,7 +1961,8 @@ private struct TranscriptConversationSnapshot: Hashable {
         return TranscriptConversationSnapshot(
             filePath: filePath,
             fileSize: fileSize,
-            modificationTimeInterval: modificationTimeInterval
+            modificationTimeInterval: modificationTimeInterval,
+            agent: agent
         )
     }
 }
@@ -2082,8 +2086,16 @@ actor TranscriptConversationPrerenderer {
         }
 
         let filePath = snapshot.filePath
-        let loadTask = Task.detached(priority: .utility) {
-            SessionStore.loadConversation(fromFileAtPath: filePath)
+        let agent = snapshot.agent
+        let loadTask = Task.detached(priority: .utility) { () -> [Message] in
+            switch agent {
+            case .claude:
+                return SessionStore.loadConversation(fromFileAtPath: filePath)
+            case .codex:
+                return CodexSessionLoader.loadConversation(fromFileAtPath: filePath)
+            case .openclaw:
+                return OpenClawSessionLoader.loadConversation(fromFileAtPath: filePath)
+            }
         }
         inFlightConversationLoads[snapshot] = loadTask
 
@@ -2202,7 +2214,7 @@ actor TranscriptConversationPrerenderer {
                 continue
             }
 
-            let latestSnapshot = TranscriptConversationSnapshot.resolve(filePath: job.session.filePath)
+            let latestSnapshot = TranscriptConversationSnapshot.resolve(filePath: job.session.filePath, agent: job.session.agent)
             if latestSnapshot != job.snapshot {
                 complete(job, prepared: false)
                 enqueuePreload(

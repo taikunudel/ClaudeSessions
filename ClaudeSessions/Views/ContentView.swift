@@ -122,6 +122,11 @@ struct ContentView: View {
     @StateObject private var browserModel = SessionBrowserModel()
     @AppStorage("sessionTitleFilter") private var titleFilterRawValue = SessionTitleFilter.all.rawValue
     @AppStorage("librarySidebarIsVisible") private var isSidebarVisible = true
+    @AppStorage("selectedAgent") private var selectedAgentRaw: String = Agent.claude.rawValue
+
+    private var selectedAgent: Agent {
+        Agent(rawValue: selectedAgentRaw) ?? .claude
+    }
     @AppStorage("librarySidebarMeasuredWidth") private var sidebarMeasuredWidth = 290.0
     @AppStorage("sessionBrowserMeasuredWidth") private var browserMeasuredWidth = 390.0
     @State private var sidebarDragStartWidth: CGFloat?
@@ -194,6 +199,11 @@ struct ContentView: View {
             refreshBrowserSnapshot()
         }
         .onChange(of: titleFilterRawValue) { _ in
+            refreshBrowserSnapshot()
+        }
+        .onChange(of: selectedAgentRaw) { _ in
+            selectedProject = nil
+            selectedItem = nil
             refreshBrowserSnapshot()
         }
         .onChange(of: browserModel.revision) { _ in
@@ -332,7 +342,7 @@ struct ContentView: View {
 
     private func refreshBrowserSnapshot() {
         browserModel.update(
-            sessions: store.sessions,
+            sessions: store.sessions.filter { $0.agent == selectedAgent },
             selectedProject: selectedProject,
             searchText: searchText,
             titleFilter: titleFilter,

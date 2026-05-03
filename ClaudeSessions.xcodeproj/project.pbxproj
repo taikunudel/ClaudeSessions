@@ -23,6 +23,9 @@
 		A1000015000000000000001 /* marked.min.js in Resources */ = {isa = PBXBuildFile; fileRef = A2000016000000000000001 /* marked.min.js */; };
 		A1000016000000000000001 /* purify.min.js in Resources */ = {isa = PBXBuildFile; fileRef = A2000017000000000000001 /* purify.min.js */; };
 		A1000011000000000000001 /* SessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000012000000000000001 /* SessionStoreTests.swift */; };
+		A1000020000000000000001 /* Agent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000020000000000000001 /* Agent.swift */; };
+		A1000021000000000000001 /* CodexSessionLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000021000000000000001 /* CodexSessionLoader.swift */; };
+		A1000022000000000000001 /* OpenClawSessionLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000022000000000000001 /* OpenClawSessionLoader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +58,9 @@
 		A2000015000000000000001 /* tex-svg.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "Resources/tex-svg.js"; sourceTree = "<group>"; };
 		A2000016000000000000001 /* marked.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "Resources/marked.min.js"; sourceTree = "<group>"; };
 		A2000017000000000000001 /* purify.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "Resources/purify.min.js"; sourceTree = "<group>"; };
+		A2000020000000000000001 /* Agent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agent.swift; sourceTree = "<group>"; };
+		A2000021000000000000001 /* CodexSessionLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexSessionLoader.swift; sourceTree = "<group>"; };
+		A2000022000000000000001 /* OpenClawSessionLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenClawSessionLoader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +120,7 @@
 			children = (
 				A2000002000000000000001 /* Session.swift */,
 				A2000003000000000000001 /* Message.swift */,
+				A2000020000000000000001 /* Agent.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -123,6 +130,8 @@
 			children = (
 				A2000004000000000000001 /* SessionLoader.swift */,
 				A2000014000000000000001 /* SessionAutoTitleGenerator.swift */,
+				A2000021000000000000001 /* CodexSessionLoader.swift */,
+				A2000022000000000000001 /* OpenClawSessionLoader.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -261,6 +270,9 @@
 				A1000009000000000000001 /* MessageBubble.swift in Sources */,
 				A1000012000000000000001 /* ClaudeTheme.swift in Sources */,
 				A1000013000000000000001 /* SessionAutoTitleGenerator.swift in Sources */,
+				A1000020000000000000001 /* Agent.swift in Sources */,
+				A1000021000000000000001 /* CodexSessionLoader.swift in Sources */,
+				A1000022000000000000001 /* OpenClawSessionLoader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

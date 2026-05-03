@@ -74,6 +74,7 @@ private struct CachedSessionRecord: Codable {
     let filePath: String
     let usage: CachedUsageStats
     let claudeDesktopAccounts: [ClaudeDesktopAccount]
+    let agent: String?  // optional for back-compat with caches written before multi-agent support
 
     init(session: Session) {
         sessionId = session.sessionId
@@ -91,6 +92,7 @@ private struct CachedSessionRecord: Codable {
         filePath = session.filePath
         usage = CachedUsageStats(usage: session.usage)
         claudeDesktopAccounts = session.claudeDesktopAccounts
+        agent = session.agent.rawValue
     }
 
     func makeSession() -> Session {
@@ -110,7 +112,8 @@ private struct CachedSessionRecord: Codable {
             continuedFromSessionID: continuedFromSessionID,
             filePath: filePath,
             usage: usage.makeUsageStats(),
-            claudeDesktopAccounts: claudeDesktopAccounts
+            claudeDesktopAccounts: claudeDesktopAccounts,
+            agent: agent.flatMap(Agent.init(rawValue:)) ?? .claude
         )
     }
 }
@@ -179,7 +182,7 @@ private actor SessionFullTextIndex {
                 return
             }
 
-            let conversation = SessionStore.loadConversation(fromFileAtPath: session.filePath)
+            let conversation = SessionStore.loadConversation(for: session)
             let normalizedTranscriptText = Session.normalizedSearchText(
                 conversation
                     .map(\.plainTextContent)
@@ -719,8 +722,13 @@ final class SessionStore: ObservableObject {
             guard let self = self else { return }
             let recycledSessions = self.refreshRecycleBinContents()
             let totalFileCount = self.countScanTargets()
-            let loadedSessions = self.scanSessions(totalFileCount: totalFileCount)
-            self.log("✅ Found \(loadedSessions.count) sessions")
+            let claudeSessions = self.scanSessions(totalFileCount: totalFileCount)
+            let codexSessions = CodexSessionLoader.discoverSessionFilePaths()
+                .compactMap { CodexSessionLoader.loadSessionMetadata(fromFileAtPath: $0) }
+            let openclawSessions = OpenClawSessionLoader.discoverSessionFilePaths()
+                .compactMap { OpenClawSessionLoader.loadSessionMetadata(fromFileAtPath: $0) }
+            let loadedSessions = claudeSessions + codexSessions + openclawSessions
+            self.log("✅ Found \(loadedSessions.count) sessions (claude=\(claudeSessions.count) codex=\(codexSessions.count) openclaw=\(openclawSessions.count))")
             let scanElapsedMilliseconds = (CFAbsoluteTimeGetCurrent() - scanStart) * 1000
             DispatchQueue.main.async {
                 self.recycledSessions = recycledSessions
@@ -751,12 +759,15 @@ final class SessionStore: ObservableObject {
     func loadSessionsSynchronously() -> [Session] {
         recycledSessions = refreshRecycleBinContents()
         let totalFileCount = countScanTargets(publishProgress: false)
-        applyLoadedSessions(
-            scanSessions(
-                totalFileCount: totalFileCount,
-                publishProgress: false
-            )
+        let claudeSessions = scanSessions(
+            totalFileCount: totalFileCount,
+            publishProgress: false
         )
+        let codexSessions = CodexSessionLoader.discoverSessionFilePaths()
+            .compactMap { CodexSessionLoader.loadSessionMetadata(fromFileAtPath: $0) }
+        let openclawSessions = OpenClawSessionLoader.discoverSessionFilePaths()
+            .compactMap { OpenClawSessionLoader.loadSessionMetadata(fromFileAtPath: $0) }
+        applyLoadedSessions(claudeSessions + codexSessions + openclawSessions)
         lastCompletedScanAt = Date()
         return sessions
     }
@@ -2696,6 +2707,17 @@ final class SessionStore: ObservableObject {
         ConversationFileParser.loadConversation(fromFileAtPath: filePath)
     }
 
+    static func loadConversation(for session: Session) -> [Message] {
+        switch session.agent {
+        case .claude:
+            return ConversationFileParser.loadConversation(fromFileAtPath: session.filePath)
+        case .codex:
+            return CodexSessionLoader.loadConversation(fromFileAtPath: session.filePath)
+        case .openclaw:
+            return OpenClawSessionLoader.loadConversation(fromFileAtPath: session.filePath)
+        }
+    }
+
     func transcriptSearchMatches(normalizedQuery: String, within sessions: [Session]) async -> Set<String> {
         let searchStart = CFAbsoluteTimeGetCurrent()
         let matches = await fullTextIndex.matches(normalizedQuery: normalizedQuery, within: sessions)
@@ -2707,7 +2729,7 @@ final class SessionStore: ObservableObject {
     }
 
     func loadConversation(for session: Session) -> [Message] {
-        Self.loadConversation(fromFileAtPath: session.filePath)
+        Self.loadConversation(for: session)
     }
 
     private func refreshFullTextIndexInBackground(for sessions: [Session]) {
