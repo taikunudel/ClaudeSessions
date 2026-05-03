@@ -1,0 +1,49 @@
+# Xcode build artifacts
+build/
+DerivedData/
+DerivedData*/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/
+xcuserdata/
+
+# Built apps in repo root (devsigned, release, etc.)
+*.app/
+*.dSYM/
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+Packages/
+Package.pins
+Package.resolved
+.swiftpm/
+*.xcworkspace
+
+# CocoaPods (just in case)
+Pods/
+
+# Carthage
+Carthage/Build/
+
+# Coverage / profiling
+*.profraw
+*.profdata
+*.xcresult/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local logs (the app writes ClaudeSessions-debug.log to ~)
+ClaudeSessions-debug.log
