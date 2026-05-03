@@ -22,7 +22,16 @@ It's built in SwiftUI for macOS 13+, signed locally, and reads your transcripts 
 
 ## Screenshots
 
-> _Add your own screenshots here once you build it locally — the app icon and three-pane layout look great._
+<p align="center">
+  <img src="docs/screenshots/three-pane.png" alt="ClaudeSessions three-pane browser" width="900"><br>
+  <em>Browser, sessions, transcript — searchable across the whole archive.</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/transcript-detail.png" alt="Transcript detail with markdown rendering" width="900"><br>
+  <em>Markdown + LaTeX rendering, tool-call summaries, on-device Apple Intelligence.</em>
+</p>
+
+> Drop PNGs at `docs/screenshots/three-pane.png` and `docs/screenshots/transcript-detail.png` to populate this section.
 
 ## Requirements
 
@@ -75,4 +84,4 @@ Early. There are known robustness issues — see the open issues. PRs welcome, e
 
 ## License
 
-Not yet licensed. Treat as "all rights reserved" until a `LICENSE` file lands. If you want to use a chunk of this code, open an issue.
+[MIT](LICENSE).
